@@ -1,0 +1,8 @@
+opencv-python
+numpy
+pillow
+tqdm
+mtcnn
+keras-facenet
+pyttsx3
+tensorflow==2.13.0

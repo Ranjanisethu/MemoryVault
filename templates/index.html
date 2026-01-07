@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard - Memory Vault</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>🧠 Memory Vault Dashboard</h1>
+    <p>Welcome, {{ user_name }}!</p>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </header>
+  <main>
+    <h3>Dashboard Home</h3>
+    <p>You can upload photos, manage reminders, and monitor patient info here.</p>
+  </main>
+</body>
+</html>

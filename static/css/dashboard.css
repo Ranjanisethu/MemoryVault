@@ -1,0 +1,129 @@
+body {
+  background: linear-gradient(-45deg, #0a0f24, #1b1f38, #2a234a, #3b1c5a);
+  background-size: 400% 400%;
+  animation: gradientBG 25s ease infinite;
+  color: #fff;
+}
+
+
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+}
+.capture-container {
+  padding-top: 20px;   /* reduce top gap */
+  min-height: auto;    /* remove forced height */
+}
+
+
+
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  padding: 40px;
+  box-sizing: border-box;
+  color: #fff;
+}
+
+/* Cards */
+.cards-container {
+  display: flex;
+  gap: 20px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: rgba(0, 0, 50, 0.6); /* semi-transparent dark blue */
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  flex: 1;
+  min-width: 250px;
+  text-align: center;
+  transition: 0.3s;
+  color: #fff; /* readable text */
+}
+
+
+.card h3 {
+  margin-top: 0;
+}
+.card button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  background-color: #f2f3f4;
+  color: rgb(15, 15, 15);
+  cursor: pointer;
+  transition: 0.3s;
+}
+.card button:hover {
+  background-color: #78787a;
+}
+.action-btn {
+  width: 100%;
+  padding: 10px 14px;      /* reduced height */
+  font-size: 16px;         /* smaller text */
+  border-radius: 8px;
+  margin-top: 10px;
+}
+.action-btn:hover {
+  background-color: #78787a;
+}
+
+
+/* Center the welcome section */
+/* Welcome message - center and distinct color */
+.welcome-text {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.welcome-text h1 {
+  color: #f3a6f9;/* bright gold for welcome */
+  font-size: 50px;
+  margin-bottom: 10px;
+}
+
+.welcome-text p {
+  color:  #e1a1e6;  /* soft purple for welcome paragraph */
+  font-size: 50px;
+}
+
+/* Info-section - left aligned and different color */
+.info-section {
+  margin: 30px 0;
+  padding: 20px;
+  line-height: 1.6;
+  color:  #c9d6ff;  /* powder blue for info content */
+}
+
+.info-section h2 {
+  color:#77baff; /* medium pink/purple for headings */
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.info-section p {
+  color:  #dce6ff;/* powder blue for paragraphs */
+  margin-bottom: 15px;
+  font-size: 20px;     /* increased paragraph size */
+  line-height: 1.8;  
+}
+.info-section ul li {
+  font-size: 18px;
+  color: #dce6ff;   /* matching your paragraph color */
+  line-height: 1.8;
+  margin-bottom: 8px;
+}

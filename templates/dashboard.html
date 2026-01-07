@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Vault Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      display: flex;
+    }
+
+    /* Hamburger button */
+    .hamburger {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      font-size: 28px;
+      cursor: pointer;
+      color: #1179a6;
+      /* visible on dark background */
+      z-index: 1001;
+    }
+
+    /* Sidebar transitions */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(-45deg, #1a2340, #2b3456, #40366d, #5a3c87);
+      background-size: 400% 400%;
+      animation: gradientBG 25s ease infinite;
+
+      color: #e0e8ff;
+      /* soft pale blue text */
+      padding: 20px;
+      box-sizing: border-box;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      transition: transform 0.3s ease;
+      transform: translateX(0);
+      /* visible */
+      z-index: 1000;
+      overflow-y: auto;
+      /* ENABLE SCROLL */
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.closed {
+      transform: translateX(-260px);
+      /* hide sidebar */
+    }
+
+    /* Main content transitions */
+    /* Main content transitions */
+    .main-content {
+      margin-left: 250px;
+      /* space for sidebar */
+      transition: margin-left 0.3s ease, width 0.3s ease;
+      padding: 40px;
+      width: calc(100% - 250px);
+      /* occupy remaining space */
+    }
+
+    .main-content.full-width {
+      margin-left: 0;
+      /* no sidebar */
+      width: 100%;
+      /* take full width */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* center content horizontally */
+    }
+
+    /* Optional: center welcome-text only when full-width */
+    .main-content.full-width .welcome-text {
+      text-align: center;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      color: #99afeb;
+      text-decoration: none;
+      padding: 12px 20px;
+      display: block;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+
+    #sidebar a:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding-left: 25px;
+    }
+
+    .sidebar a.active {
+      background-color: #f8f8ff;
+    }
+
+    section {
+      margin-bottom: 100px;
+    }
+
+    .card {
+      background: #c0bebe;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .logout-btn {
+
+      width: 90%;
+      margin: 20px auto;
+      background: black;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #898787;
+    }
+
+    input,
+    button,
+    textarea {
+      margin-top: 8px;
+      margin-bottom: 12px;
+      width: 90%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #5563DE;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #4051c0;
+    }
+
+    .upload-block {
+      display: flex;
+      flex-direction: column;
+      width: 270px;
+    }
+
+    .file-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #ff4d4d;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tiny-upload-btn {
+      margin-top: 8px;
+      width: 120px;
+      padding: 6px 10px;
+      font-size: 14px;
+      background: #3b54d4;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .tiny-upload-btn:hover {
+      background: #2c40a6;
+    }
+
+    #reminders-list .card {
+      color: black;
+      /* text color */
+      background: #f0f0f0;
+      /* optional: light background */
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .voice-box {
+      width: 400px;
+      height: 150px;
+      background: linear-gradient(135deg, #f0f0f2, hsl(240, 11%, 95%));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: #555;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .voice-text {
+      font-size: 16px;
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+
+    .mic-circle {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    /* Recording animation */
+    .voice-box.recording {
+      background: linear-gradient(135deg, #ff4d4d, #ff7a7a);
+    }
+
+    .voice-box.recording .mic-circle {
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class="hamburger" id="hamburger">
+    &#9776; <!-- three lines -->
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <h2>🧠Memory Vault</h2>
+    <a href="#welcome">Dashboard Home</a>
+    <a href="#camera-section">Start Camera</a>
+    <a href="#voice-section">Start Recording</a>
+
+
+    <a href="#upload-photo">Upload Photo</a>
+    <a href="#upload-voice">Upload Voice</a>
+    <a href="#view-photos">View Photos</a>
+    <a href="#view-voices">View Voice Files</a>
+    <a href="#reminders">Add Reminder</a>
+    <a href="#reminders-list">View Reminders</a>
+    <form action="{{ url_for('logout') }}" method="get" style="margin-top: 20px;">
+      <button class="logout-btn" type="submit">Logout</button>
+    </form>
+  </div>
+
+
+
+
+  <!-- Main content -->
+  <div class="main-content" id="main-content">
+    <section id="welcome">
+      <div class="welcome-text">
+        <h1>Welcome, {{ user_name }}!😊</h1>
+        <p>Welcome to your Memory Vault Dashboard! Here you can easily manage all tasks related to patient care📊✨</p>
+      </div>
+
+      <div class="info-section">
+        <h2>For Caregivers</h2>
+        <p>
+          The Memory Vault dashboard empowers caregivers to manage patient care efficiently from a single interface. You
+          can upload patient photos, voice samples, and important documents to enable accurate recognition and
+          monitoring. Scheduling reminders for medications, appointments, or daily routines is made simple, ensuring
+          that patients receive timely guidance. The dashboard also provides real-time insights into patients’ health
+          stats, location, and activity, allowing caregivers to respond promptly to unusual events such as falls,
+          wandering, or abnormal health readings. All relevant patient information is organized in one place,
+          streamlining monitoring and facilitating quick access during emergencies.
+        </p>
+
+        <h2>For Patients</h2>
+        <p>
+          Patients benefit from timely notifications and reminders for daily tasks, medicines, and appointments, which
+          are delivered through their wristband and visual display. Health monitoring and location tracking enhance
+          safety and provide caregivers with peace of mind. The interaction interface is designed to be simple and
+          intuitive, allowing patients to maintain independence while staying informed about their schedule and
+          environment. By providing gentle guidance and alerts, Memory Vault helps patients follow their daily routine
+          without confusion or stress.
+        </p>
+
+        <h2>Advantages</h2>
+        <ul>
+          <li>Provides easy voice-based assistance for elderly users.</li>
+          <li>Gives reminders for medicines, appointments, and daily routines.</li>
+          <li>Offers health tips and diet suggestions.</li>
+          <li>Allows simple desktop and device control.</li>
+          <li>Improves independence and safety for elderly people.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="camera-section">
+      <h3>Face Recognition</h3>
+
+      <div class="card">
+        <p id="faceStatus" style="font-size:18px; font-weight:bold;">
+          Click Start Camera to recognize face
+        </p>
+        <video id="video" autoplay muted width="320" height="240" style="display:none;border-radius:10px;"></video>
+
+        <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+
+
+        <button onclick="startCamera()">Start Camera</button>
+      </div>
+    </section>
+
+    <section id="voice-section">
+      <h3>Voice Recorder</h3>
+
+      <div id="voice-box" class="voice-box">
+        <div class="mic-circle">
+          🎤
+        </div>
+        <p id="voice-text" class="voice-text">
+          Click <b>Start Recording</b><br>to record your voice
+        </p>
+        <p id="recognitionText" style="font-size:18px; font-weight:bold; margin-top:15px;">
+          No recognition yet.
+        </p>
+
+      </div>
+
+
+      <br>
+
+      <button id="voiceBtn" onclick="handleVoice()">Start Recording</button>
+
+    </section>
+
+
+
+    <script>
+      let stream;
+
+      function startCamera() {
+        const video = document.getElementById("video");
+        const status = document.getElementById("faceStatus");
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+          .then(s => {
+            stream = s;
+            video.srcObject = s;
+            video.style.display = "block";
+            status.innerText = "📷 Camera started...";
+
+            setTimeout(captureFace, 2000);
+          })
+          .catch(() => {
+            status.innerText = "❌ Camera access denied";
+          });
+      }
+
+      function captureFace() {
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        const status = document.getElementById("faceStatus");
+
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const image = canvas.toDataURL("image/jpeg");
+
+        fetch("/recognize/face", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: image })
+        })
+          .then(res => res.json())
+          .then(data => {
+            status.innerText = "👤 " + data.person;
+            stopCamera();
+          });
+      }
+
+      function stopCamera() {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+      }
+    </script>
+
+
+
+
+    <script>
+      let mediaRecorder;
+      let audioChunks = [];
+      let recordingActive = false;
+      let audioStream = null;
+
+      function handleVoice() {
+        if (!recordingActive) {
+          // START RECORDING
+          navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(stream => {
+              audioStream = stream;
+              mediaRecorder = new MediaRecorder(stream);
+              mediaRecorder.start();
+
+              audioChunks = [];
+              document.getElementById("voice-box").classList.add("recording");
+
+              document.getElementById("voice-text").innerText =
+                "Recording... Speak now 🎤";
+              document.getElementById("voiceBtn").innerText = "Stop & Save";
+
+              mediaRecorder.ondataavailable = e => {
+                audioChunks.push(e.data);
+              };
+
+              recordingActive = true;
+            })
+            .catch(() => alert("Microphone access denied"));
+        } else {
+          // STOP & SAVE
+          mediaRecorder.stop();
+
+          mediaRecorder.onstop = () => {
+            const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+            const formData = new FormData();
+            formData.append("voice", audioBlob);
+
+            fetch("/recognize/voice", {
+              method: "POST",
+              body: formData
+            })
+              .then(res => res.json())
+              .then(data => {
+                stopVoice();
+                const box = document.getElementById("recognitionText");
+
+                if (data.status === "success") {
+                  box.innerText = "🎤 Voice recognized as: " + data.speaker;
+                } else {
+                  box.innerText = "❌ Voice recognition failed: " + (data.msg || "Unknown error");
+                }
+              })
+              .catch(err => {
+                console.error(err);
+                document.getElementById("recognitionText").innerText = "❌ Network error.";
+                stopVoice();
+              });
+
+          };
+        }
+      }
+
+      function stopVoice() {
+        if (audioStream) {
+          audioStream.getTracks().forEach(t => t.stop());
+          audioStream = null;
+        }
+        document.getElementById("voice-box").classList.remove("recording");
+
+        document.getElementById("voice-text").innerText =
+          "Click Start Recording to record voice";
+        document.getElementById("voiceBtn").innerText = "Start Recording";
+
+        recordingActive = false;
+      }
+    </script>
+
+    <!-- Uploads Section -->
+    <div id="upload-photo">
+      <h3>Upload Photo</h3>
+      <form action="/upload_photo" method="POST" enctype="multipart/form-data" class="upload-row">
+        <div class="file-wrapper"> <input type="file" id="photoInput" name="file" accept="image/*" required> <span
+            class="clear-btn" id="clearPhotoBtn">✖</span> </div> <button type="submit"
+          class="tiny-upload-btn">Upload</button>
+      </form>
+      <script> // Clear selected photo document.getElementById("clearPhotoBtn").onclick = function() { document.getElementById("photoInput").value = ""; }; </script>
+      <!-- VOICE UPLOAD -->
+      <div id="upload-voice">
+        <h3>Upload Voice</h3>
+        <form action="/upload_voice" method="POST" enctype="multipart/form-data" class="upload-row">
+          <div class="file-wrapper"> <input type="file" id="voiceInput" name="file" accept="audio/*" required> <span
+              class="clear-btn" id="clearVoiceBtn">✖</span> </div> <button type="submit"
+            class="tiny-upload-btn">Upload</button>
+        </form>
+      </div>
+      <script> // Clear selected voice file document.getElementById("clearVoiceBtn").onclick = function() { document.getElementById("voiceInput").value = ""; }; </script>
+      <script>
+        // Photo upload validation
+        const photoForm = document.querySelector('#upload-photo form');
+        photoForm.addEventListener('submit', function (e) {
+          const photoInput = document.getElementById('photoInput');
+          if (!photoInput.value) {
+            e.preventDefault(); // prevent form submission
+            alert('Please choose a photo file before uploading!');
+          }
+        });
+
+        // Voice upload validation
+        const voiceForm = document.querySelector('#upload-voice form');
+        voiceForm.addEventListener('submit', function (e) {
+          const voiceInput = document.getElementById('voiceInput');
+          if (!voiceInput.value) {
+            e.preventDefault(); // prevent form submission
+            alert('Please choose a voice file before uploading!');
+          }
+        });
+      </script>
+
+      <div id="view-photos">
+        <h3>Uploaded Photos</h3>
+
+        {% if photos|length == 0 %}
+        <p style="color:#999;">No photos uploaded</p>
+        {% else %}
+        <div style="display:flex; gap:20px; flex-wrap:nowrap; overflow-x:auto; padding:10px 0;">
+          {% for file in photos %}
+          <div style="text-align:center; min-width:150px;">
+            <img src="{{ url_for('uploaded_photo', filename=file) }}" width="120" height="120"
+              style="border-radius:8px; border:1px solid #ccc;">
+            <br>
+            <a href="#" class="open-photo" data-src="{{ url_for('uploaded_photo', filename=file) }}">Open</a> |
+            <a href="/delete/photo/{{ file }}" style="color:red;">Delete</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+
+
+      <div id="view-voices">
+        <h3>Uploaded Voice Files</h3>
+
+        {% if voices|length == 0 %}
+        <p style="color:#ccc;">No voice files uploaded</p>
+        {% else %}
+        {% for file in voices %}
+        <p>{{ file }}</p>
+
+        <audio controls>
+          <source src="{{ url_for('uploaded_voice', filename=file) }}" type="audio/mpeg">
+        </audio>
+        <br>
+        <a href="/delete/voice/{{ file }}" style="color:red;">Delete</a>
+        <br><br>
+        {% endfor %}
+        {% endif %}
+
+      </div>
+      <!-- Image Modal -->
+      <div id="imageModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+    background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:2000;">
+        <span id="closeModal" style="position:absolute; top:20px; right:20px; font-size:28px; 
+      color:rgb(248, 3, 3); cursor:pointer;">✖</span>
+        <img id="modalImage" src="" style="max-width:90%; max-height:90%; border-radius:8px;" />
+      </div>
+
+      <!-- Your other scripts (hamburger, clear photo, etc.) -->
+
+      <script>
+        // Get modal elements
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        const closeBtn = document.getElementById('closeModal');
+
+        // Open photo in modal
+        document.querySelectorAll('.open-photo').forEach(link => {
+          link.addEventListener('click', function (e) {
+            e.preventDefault();
+            const src = this.getAttribute('data-src');
+            modalImg.src = src;
+            modal.style.display = 'flex';
+          });
+        });
+
+        // Close modal
+        closeBtn.addEventListener('click', function () {
+          modal.style.display = 'none';
+          modalImg.src = ''; // clear src
+        });
+
+        // Optional: click outside image to close
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) {
+            modal.style.display = 'none';
+            modalImg.src = '';
+          }
+        });
+      </script>
+
+
+
+      <section id="reminders">
+        <h2>⏰ Reminders</h2>
+        <p>Set and manage reminders for patient medications or daily routines.</p>
+        <div class="card">
+          <form action="{{ url_for('add_reminder') }}" method="POST">
+            <input type="text" name="reminder_title" placeholder="Reminder Title" required><br>
+            <textarea name="reminder_desc" placeholder="Reminder Description" rows="3" required></textarea><br>
+            <input type="time" name="reminder_time">
+            <button type="submit">Add Reminder</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="reminders-list">
+        <h2>All Reminders</h2>
+        {% for r in reminders %}
+        <div class="card">
+          <h3>{{ loop.index }}. {{ r.title }}
+            <a href="/delete/reminder/{{ r.id }}" style="color:red; float:right; font-size:16px; text-decoration:none;"
+              onclick="return confirm('Delete this reminder?');">
+              ✖
+            </a>
+          </h3>
+          <p>{{ r.desc }}</p>
+        </div>
+        {% else %}
+        <p style="color:#999;">No reminders added yet.</p>
+        {% endfor %}
+      </section>
+
+
+    </div>
+
+    <script>
+      // Highlight sidebar links on scroll
+      const sections = document.querySelectorAll("section");
+      const sidebarLinks = document.querySelectorAll(".sidebar a");
+
+      window.addEventListener("scroll", () => {
+        let current = "";
+        sections.forEach(section => {
+          const sectionTop = section.offsetTop - 120;
+          if (pageYOffset >= sectionTop) {
+            current = section.getAttribute("id");
+          }
+        });
+        sidebarLinks.forEach(link => {
+          link.classList.remove("active");
+          if (link.getAttribute("href") === "#" + current) {
+            link.classList.add("active");
+          }
+        });
+      });
+
+    </script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+
+
+
+
+</body>
+
+</html>
